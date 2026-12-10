@@ -1,0 +1,66 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ff3d14fd9c4106c4996b7edcdf2c22d5, type: 3}
+  m_Name: beat7_HisEscalation
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueNode
+  speaker: 0
+  text: 
+  burstMessages:
+  - '[sys]stranger has disconnected'
+  - '[sys]stranger has reconnected'
+  - '[if:ToldName]relax {name}'
+  - lol ur overreacting im not some creep
+  - i would never do anything to scare u
+  - '[if:!NoticedBag]i can read the name on ur school bag btw'
+  - i just wanna meet u in person
+  - ill see u soon ok?
+  isChoiceNode: 1
+  choices:
+  - choiceText: close the chat.
+    leadsTo: {fileID: 0}
+    isCloseChatChoice: 1
+    isContinueChoice: 0
+    setFlag: 
+    suspicionChange: 0
+    storeKey: 
+    storeValue: 
+    hideFromChatLog: 0
+    isReportChoice: 0
+    isTellSomeoneChoice: 0
+  - choiceText: please leave me alone
+    leadsTo: {fileID: 0}
+    isCloseChatChoice: 0
+    isContinueChoice: 1
+    setFlag: 
+    suspicionChange: 0
+    storeKey: 
+    storeValue: 
+    hideFromChatLog: 0
+    isReportChoice: 0
+    isTellSomeoneChoice: 0
+  - choiceText: 'report him (proof: {proof})'
+    leadsTo: {fileID: 0}
+    isCloseChatChoice: 0
+    isContinueChoice: 1
+    setFlag: 
+    suspicionChange: 0
+    storeKey: 
+    storeValue: 
+    hideFromChatLog: 1
+    isReportChoice: 1
+    isTellSomeoneChoice: 0
+  nextNode: {fileID: 0}
+  evidenceWorthy: 1
+  isTextInputNode: 0
+  inputStoreKey: name
+  inputFallback: cutie
+  inputMaxLength: 12

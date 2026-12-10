@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ff3d14fd9c4106c4996b7edcdf2c22d5, type: 3}
+  m_Name: bonusA2_Her
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueNode
+  speaker: 1
+  text: 
+  burstMessages:
+  - theres this guy on here
+  - he knew stuff about my room
+  partnerSprite: {fileID: 0}
+  isChoiceNode: 0
+  choices: []
+  nextNode: {fileID: 11400000, guid: a4c90c14e3e3dc0448e5339a54735380, type: 2}
+  evidenceWorthy: 0
+  isTextInputNode: 0
+  inputStoreKey: name
+  inputFallback: cutie
+  inputMaxLength: 12

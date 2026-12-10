@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ff3d14fd9c4106c4996b7edcdf2c22d5, type: 3}
+  m_Name: bonusF1_Hoodies
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueNode
+  speaker: 0
+  text: 
+  burstMessages:
+  - hii
+  - wait
+  - theres a guy messaging us rn in another tab
+  - he wont stop asking about our room
+  partnerSprite: {fileID: 160114767289012160, guid: 2c6432d9b1b1dd34382b8acc8403382b, type: 3}
+  isChoiceNode: 0
+  choices: []
+  nextNode: {fileID: 11400000, guid: 9940e633f2c5bc24f9e67b1065b2b551, type: 2}
+  evidenceWorthy: 0
+  isTextInputNode: 0
+  inputStoreKey: name
+  inputFallback: cutie
+  inputMaxLength: 12

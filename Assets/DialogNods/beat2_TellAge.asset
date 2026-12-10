@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ff3d14fd9c4106c4996b7edcdf2c22d5, type: 3}
+  m_Name: beat2_TellAge
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueNode
+  speaker: 1
+  text: im 16 haha why??
+  burstMessages: []
+  isChoiceNode: 0
+  choices: []
+  nextNode: {fileID: 11400000, guid: 3dc66d22b54e6a345a2b80651713d774, type: 2}
+  isTextInputNode: 0
+  inputStoreKey: name
+  inputFallback: cutie
+  inputMaxLength: 12

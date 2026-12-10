@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ff3d14fd9c4106c4996b7edcdf2c22d5, type: 3}
+  m_Name: beat6_HeBrushesItOff
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueNode
+  speaker: 0
+  text: 
+  burstMessages:
+  - lol dont worry abt it
+  - i just notice things
+  - '[if:LiedAge]19 year olds dont get this nervous lol'
+  - ur cute when ur nervous
+  isChoiceNode: 0
+  choices: []
+  nextNode: {fileID: 11400000, guid: 0cf53cde5b4a4634fb76531930e7ff78, type: 2}
+  evidenceWorthy: 1
+  isTextInputNode: 0
+  inputStoreKey: name
+  inputFallback: cutie
+  inputMaxLength: 12

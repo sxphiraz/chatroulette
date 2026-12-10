@@ -1,0 +1,66 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ff3d14fd9c4106c4996b7edcdf2c22d5, type: 3}
+  m_Name: beat5_HisRevealLine
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueNode
+  speaker: 0
+  text: 
+  burstMessages:
+  - 'lol ok '
+  - nice room btw
+  - i like ur setup
+  - '[if:!NoticedHoodie]that hoodie on ur chair. what school is that'
+  - '[if:NoticedHoodie]why''d u move ur hoodie lol'
+  - '[if:!NoticedWindow]is that a streetlight outside ur window?'
+  - '[if:NoticedWindow]why''d u close the curtains'
+  - n that bunny plush on ur desk ;)
+  isChoiceNode: 1
+  choices:
+  - choiceText: Close the chat.
+    leadsTo: {fileID: 0}
+    isCloseChatChoice: 1
+    isContinueChoice: 0
+    setFlag: 
+    suspicionChange: 0
+    storeKey: 
+    storeValue: 
+    hideFromChatLog: 0
+    isReportChoice: 0
+    isTellSomeoneChoice: 0
+  - choiceText: ...how do u know?
+    leadsTo: {fileID: 11400000, guid: 6cf49bc2b9df30242beb4937fecce73d, type: 2}
+    isCloseChatChoice: 0
+    isContinueChoice: 0
+    setFlag: 
+    suspicionChange: 0
+    storeKey: 
+    storeValue: 
+    hideFromChatLog: 0
+    isReportChoice: 0
+    isTellSomeoneChoice: 0
+  - choiceText: Text someone.
+    leadsTo: {fileID: 0}
+    isCloseChatChoice: 0
+    isContinueChoice: 0
+    setFlag: ToldSomeone
+    suspicionChange: 0
+    storeKey: 
+    storeValue: 
+    hideFromChatLog: 1
+    isReportChoice: 0
+    isTellSomeoneChoice: 1
+  nextNode: {fileID: 11400000, guid: 6cf49bc2b9df30242beb4937fecce73d, type: 2}
+  evidenceWorthy: 1
+  isTextInputNode: 0
+  inputStoreKey: name
+  inputFallback: cutie
+  inputMaxLength: 12

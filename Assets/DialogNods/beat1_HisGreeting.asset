@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ff3d14fd9c4106c4996b7edcdf2c22d5, type: 3}
+  m_Name: beat1_HisGreeting
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueNode
+  speaker: 0
+  text: 
+  burstMessages:
+  - heyyy
+  - '[if:ReturningPlayer]wait'
+  - '[if:ReturningPlayer]ur back'
+  - '[if:Last_desktop]u closed the chat on me last time :('
+  - '[if:Last_stalker]did u miss me?'
+  - '[if:Last_reportSuccess]new account lol. dont worry abt it'
+  - '[if:Last_reportWeak]nice try reporting me last time'
+  - '[if:Last_tellSafe]hows ur mom doing?'
+  - '[if:Last_tellTooLate]told anyone else about me?'
+  - '[if:Last_skipEarly]u cant skip me. remember?'
+  - '[if:Last_not alone]ur friends cant save u every time'
+  - whats ur name
+  partnerSprite: {fileID: 0}
+  isChoiceNode: 1
+  choices:
+  - choiceText: Tell him your name.
+    leadsTo: {fileID: 11400000, guid: d0ab5d12166a87c4c9ff0bcf17327d5f, type: 2}
+    isCloseChatChoice: 0
+    isContinueChoice: 0
+    setFlag: ToldName
+    suspicionChange: 2
+    storeKey: 
+    storeValue: 
+    hideFromChatLog: 1
+    isReportChoice: 0
+    isTellSomeoneChoice: 0
+  - choiceText: Don't tell him your name
+    leadsTo: {fileID: 11400000, guid: 08c121e375c03bc4394c393e7660ddeb, type: 2}
+    isCloseChatChoice: 0
+    isContinueChoice: 0
+    setFlag: RefusedName
+    suspicionChange: -2
+    storeKey: Cutie
+    storeValue: cutie
+    hideFromChatLog: 1
+    isReportChoice: 0
+    isTellSomeoneChoice: 0
+  nextNode: {fileID: 11400000, guid: d0ab5d12166a87c4c9ff0bcf17327d5f, type: 2}
+  evidenceWorthy: 0
+  isTextInputNode: 0
+  inputStoreKey: name
+  inputFallback: cutie
+  inputMaxLength: 12

@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ff3d14fd9c4106c4996b7edcdf2c22d5, type: 3}
+  m_Name: beat4_HisGuiltTrip
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueNode
+  speaker: 0
+  text: 
+  burstMessages:
+  - wait no dont go yet :(
+  - whyy
+  - did i say smth wrong??
+  - ur being weird rn not me
+  isChoiceNode: 1
+  choices:
+  - choiceText: reassure him.
+    leadsTo: {fileID: 11400000, guid: f39e8ab7945d7d744bbc199e5298b914, type: 2}
+    isCloseChatChoice: 0
+    isContinueChoice: 0
+    setFlag: 
+    suspicionChange: 3
+    storeKey: 
+    storeValue: 
+    hideFromChatLog: 1
+  - choiceText: Stand your ground.
+    leadsTo: {fileID: 11400000, guid: 1f6e2d7767f759745a254a648d06e8d9, type: 2}
+    isCloseChatChoice: 0
+    isContinueChoice: 0
+    setFlag: 
+    suspicionChange: -2
+    storeKey: 
+    storeValue: 
+    hideFromChatLog: 1
+  nextNode: {fileID: 11400000, guid: f39e8ab7945d7d744bbc199e5298b914, type: 2}
+  evidenceWorthy: 1
+  isTextInputNode: 0
+  inputStoreKey: name
+  inputFallback: cutie
+  inputMaxLength: 12

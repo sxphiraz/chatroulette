@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ff3d14fd9c4106c4996b7edcdf2c22d5, type: 3}
+  m_Name: bonusE1_Minion
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueNode
+  speaker: 0
+  text: 
+  burstMessages:
+  - omg hiii
+  - wait
+  - r u the girl w the bunny?
+  partnerSprite: {fileID: 2371615467240862262, guid: 0171c33b5e5c13742a81765fa9024488, type: 3}
+  isChoiceNode: 0
+  choices: []
+  nextNode: {fileID: 11400000, guid: dbc06cf94e2190d4286b44ca0a669ce9, type: 2}
+  evidenceWorthy: 0
+  isTextInputNode: 0
+  inputStoreKey: name
+  inputFallback: cutie
+  inputMaxLength: 12

@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ff3d14fd9c4106c4996b7edcdf2c22d5, type: 3}
+  m_Name: bonusF3_Hoodies
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueNode
+  speaker: 0
+  text: 
+  burstMessages:
+  - yes??
+  - hes still online
+  partnerSprite: {fileID: 0}
+  isChoiceNode: 1
+  choices:
+  - choiceText: screenshot everything. we report him together.
+    leadsTo: {fileID: 11400000, guid: fce7bcdef5e117141ac9cc0775f55b08, type: 2}
+    isCloseChatChoice: 0
+    isContinueChoice: 0
+    setFlag: 
+    suspicionChange: 0
+    storeKey: 
+    storeValue: 
+    hideFromChatLog: 0
+    isReportChoice: 0
+    isTellSomeoneChoice: 0
+  nextNode: {fileID: 0}
+  evidenceWorthy: 0
+  isTextInputNode: 0
+  inputStoreKey: name
+  inputFallback: cutie
+  inputMaxLength: 12

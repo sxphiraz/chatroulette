@@ -2,7 +2,7 @@
 
 Een korte horrorgame in Unity. Je speelt een meisje dat 's avonds op Chatroulette gaat en bij een jongen uitkomt die steeds enger wordt. Er zijn 7 eindes en een bonus.
 
-Gemaakt voor het keuzedeel K0788 Basis programmeren van games (Software Developer, leerjaar 2).
+Gemaakt voor het keuzedeel Basis programmeren van games Software Developer, leerjaar 2.
 
 ## Starten
 
@@ -35,7 +35,7 @@ Gemaakt voor het keuzedeel K0788 Basis programmeren van games (Software Develope
 |---|---|
 | `ChatUIController` | speelt het gesprek af, keuzes, typen |
 | `DialogNode` | één stukje gesprek (ScriptableObject) |
-| `GameState` | flags, naam, meter en bewijs van één potje |
+| `GameState` | flags, naam, meter en bewijs van één run |
 | `EndingTracker` | onthoudt gevonden eindes (PlayerPrefs) |
 | `EndingManager` | eindes chat sluiten en stalker |
 | `ReportCutscene` | rapporteren (banned / not enough proof) |
@@ -57,6 +57,6 @@ Git, met de repository op GitHub: https://github.com/sxphiraz/chatroulette
 
 Wat ging goed: ik was snel begonnen en had snel een idee.
 
-Wat ging minder goed: de documentatie.
+Wat ging minder goed: de documentatie, ik was telaat begonnen met documenteren en moest dit later allemaal nog maken.
 
 Wat ik de volgende keer anders zou doen: eerder beginnen met de documentatie.

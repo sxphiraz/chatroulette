@@ -55,8 +55,8 @@ Git, met de repository op GitHub: https://github.com/sxphiraz/chatroulette
 
 ## Evaluatie
 
-Wat ging goed:
+Wat ging goed: ik was snel begonnen en had snel een idee.
 
-Wat ging minder goed:
+Wat ging minder goed: de documentatie.
 
-Wat ik de volgende keer anders zou doen:
+Wat ik de volgende keer anders zou doen: eerder beginnen met de documentatie.

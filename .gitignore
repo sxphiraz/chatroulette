@@ -112,3 +112,28 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Bestanden van een ander project (Goodnight Lumi), horen niet bij Chatroulette
+/all_drawings/
+/theme_songs/
+/trace_refs/
+/drawings_to_match.png
+/edgar_self_portraits.png
+/face_choices.png
+/goodnight.png
+/goodnight_lumi_endings.xlsx
+/lumi_4_done.png
+/lumi_headset.png
+/moth_girl.png
+/moth_girl_head.png
+/notebook_paper.png
+/notebook_paper_2x.png
+/picture_check.html
+/picture_check_2.html
+/picture_check_3.html
+/ray_tape5_preview.wav
+/she_smiled.png
+/sketchpad.html
+/the_light.png
+/tracer.html
+/us.png

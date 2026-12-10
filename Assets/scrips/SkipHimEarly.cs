@@ -3,37 +3,37 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
-// "skip him early" ending: a Next button that works until he gets weird.
-// if u skip him in time, a few strangers flash by... then the next feed is ur own webcam.
+// Einde "u cant skip me": een Next-knop die werkt totdat hij raar begint te doen.
+// Skip je hem op tijd, dan komen er een paar vreemden voorbij... en daarna is het volgende beeld je eigen webcam.
 public class SkipHimEarly : MonoBehaviour
 {
-    [Header("Other scripts")]
+    [Header("Andere scripts")]
     public ChatUIController chat;
     public ChatAudio chatAudio;
 
-    [Header("Next button")]
+    [Header("Next-knop")]
     public Button nextButton;
-    public DialogueNode lockNode;          // when this node starts, it's too late to skip
+    public DialogueNode lockNode;           // als deze node begint, is het te laat om te skippen
 
-    [Header("Feeds")]
+    [Header("Webcambeelden")]
     public Image partnerFeed;
-    public Sprite[] strangerSprites;       // the random strangers that flash by
-    public Texture2D yourCamTexture;       // the background image (ur webcam is baked into it)
-    public Rect yourCamRect = new Rect(35, 162, 465, 347); // where ur webcam is in that image (pixels, from bottom left)
+    public Sprite[] strangerSprites;        // de willekeurige vreemden die voorbijflitsen
+    public Texture2D yourCamTexture;        // de achtergrondafbeelding (haar webcam zit erin)
+    public Rect yourCamRect = new Rect(35, 162, 465, 347);  // waar haar webcam in die afbeelding zit (pixels, vanaf linksonder)
 
-    [Header("Words")]
+    [Header("Teksten")]
     public string[] newStrangerLines = { "hiii", "asl?" };
     public string[] hisLines = { "found u", "u cant skip me" };
     [TextArea] public string endingWords = "u skipped him.\n\nhe didnt skip u.";
 
-    [Header("Ending screen")]
+    [Header("Eindscherm")]
     public GameObject endingScreen;
     public TMP_Text endingText;
-    public AudioSource endSting;           // knock at the very end
+    public AudioSource endSting;            // geklop helemaal aan het eind
     public float endingTypeSpeed = 0.06f;
 
-    bool locked = false;
-    bool skipped = false;
+    bool locked = false;    // te laat om te skippen
+    bool skipped = false;   // al geskipt
 
     void Awake()
     {
@@ -51,13 +51,14 @@ public class SkipHimEarly : MonoBehaviour
         chat.OnNodeStarted -= NodeStarted;
     }
 
+    // bij elke nieuwe node checken of de knop nog mag werken
     void NodeStarted(DialogueNode node)
     {
         if (skipped) return;
 
         if (node == lockNode)
         {
-            // he just got weird, too late now
+            // hij wordt net raar, nu is het te laat
             locked = true;
             nextButton.interactable = false;
         }
@@ -81,11 +82,11 @@ public class SkipHimEarly : MonoBehaviour
     {
         if (chatAudio != null) chatAudio.PlayClick();
 
-        // 1. he's gone, looking for someone new
+        // 1. hij is weg, op zoek naar iemand nieuws
         chat.chatLogText.text = ">stranger has disconnected\n>searching...";
         partnerFeed.color = Color.white;
 
-        // 2. a few strangers flash by
+        // 2. een paar vreemden flitsen voorbij
         for (int i = 0; i < 4; i++)
         {
             partnerFeed.sprite = strangerSprites[Random.Range(0, strangerSprites.Length)];
@@ -93,7 +94,7 @@ public class SkipHimEarly : MonoBehaviour
             yield return new WaitForSeconds(Random.Range(0.35f, 0.6f));
         }
 
-        // 3. a normal stranger. phew
+        // 3. een normaal iemand. pfoe
         chat.chatLogText.text = ">connected feel free to talk now";
         yield return new WaitForSeconds(1.2f);
         foreach (string line in newStrangerLines)
@@ -101,14 +102,14 @@ public class SkipHimEarly : MonoBehaviour
 
         yield return new WaitForSeconds(1f);
 
-        // 4. the feed glitches...
+        // 4. het beeld hapert...
         for (int i = 0; i < 8; i++)
         {
             partnerFeed.color = (i % 2 == 0) ? Color.black : Color.white;
             yield return new WaitForSeconds(0.06f);
         }
 
-        // ...and now it's ur own room
+        // ...en nu is het haar eigen kamer
         partnerFeed.color = Color.white;
         partnerFeed.sprite = Sprite.Create(yourCamTexture, yourCamRect, new Vector2(0.5f, 0.5f));
         yield return new WaitForSeconds(1.5f);
@@ -118,7 +119,7 @@ public class SkipHimEarly : MonoBehaviour
 
         yield return new WaitForSeconds(2f);
 
-        // 5. hard cut to black
+        // 5. meteen zwart
         endingText.text = "";
         endingText.maxVisibleCharacters = 0;
         endingScreen.SetActive(true);
@@ -133,7 +134,7 @@ public class SkipHimEarly : MonoBehaviour
             endSting.Play();
     }
 
-    // shows "stranger is typing", then the message
+    // eerst "Stranger is typing", dan het bericht
     IEnumerator PartnerSays(string line)
     {
         chat.typingIndicatorCover.SetActive(false);
@@ -143,6 +144,7 @@ public class SkipHimEarly : MonoBehaviour
         yield return new WaitForSeconds(0.6f);
     }
 
+    // de eindtekst letter voor letter laten verschijnen
     IEnumerator TypeEnding(TMP_Text text)
     {
         text.ForceMeshUpdate();

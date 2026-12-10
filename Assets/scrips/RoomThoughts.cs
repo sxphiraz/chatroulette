@@ -2,18 +2,18 @@ using System.Collections;
 using UnityEngine;
 using TMPro;
 
-// shows her thoughts as a little subtitle bar at the bottom of her webcam
+// Laat haar gedachtes zien als een ondertitel onderin haar webcam.
+// Wordt gebruikt door de klikbare dingen in haar kamer (RoomHotspot).
 public class RoomThoughts : MonoBehaviour
 {
-    public CanvasGroup bar;          // the dark strip at the bottom of her cam
+    public CanvasGroup bar;          // de donkere balk onderin haar webcam
     public TMP_Text thoughtText;
     public float showTime = 3.5f;
 
-    [Header("Hint when the chat starts")]
+    [Header("Hint als de chat begint")]
     public ChatUIController chat;
     public string hint = "(click stuff in ur room)";
 
-    int noticed = 0;
     bool hintShown = false;
 
     void Awake()
@@ -31,7 +31,7 @@ public class RoomThoughts : MonoBehaviour
         if (chat != null) chat.OnNodeStarted -= FirstNode;
     }
 
-    // show the hint once, when he first says something
+    // de hint één keer laten zien, als hij voor het eerst iets zegt
     void FirstNode(DialogueNode node)
     {
         if (hintShown) return;
@@ -39,16 +39,15 @@ public class RoomThoughts : MonoBehaviour
         Show(hint);
     }
 
-    // called by a RoomHotspot when u click it
+    // wordt aangeroepen door een RoomHotspot als je erop klikt
     public void Notice(RoomHotspot spot)
     {
         Show(spot.thought);
 
-        // the first time u notice something, u get a bit more careful
+        // de eerste keer dat je iets opmerkt, word je wat voorzichtiger (meter omlaag)
         if (!spot.noticed)
         {
             spot.noticed = true;
-            noticed++;
             GameState.AddSuspicion(spot.suspicionChange);
             if (!string.IsNullOrEmpty(spot.setFlag)) GameState.SetFlag(spot.setFlag);
         }
@@ -64,7 +63,7 @@ public class RoomThoughts : MonoBehaviour
     {
         thoughtText.text = text;
 
-        // fade in
+        // invagen
         float t = 0f;
         while (t < 0.2f)
         {
@@ -76,7 +75,7 @@ public class RoomThoughts : MonoBehaviour
 
         yield return new WaitForSeconds(showTime);
 
-        // fade out
+        // uitvagen
         t = 0f;
         while (t < 0.5f)
         {

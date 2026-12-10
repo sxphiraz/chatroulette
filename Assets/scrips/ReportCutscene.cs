@@ -3,23 +3,27 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
-// plays the "report him" cutscene, then shows the right ending screen
+// De cutscene als je hem rapporteert: een "report user"-venster, je screenshots gaan erin,
+// de reden typt zichzelf, je drukt op submit, en dan:
+// - genoeg bewijs  -> "banned"
+// - te weinig      -> "not enough proof"
+// Gekoppeld in de Inspector:
 // ChatUIController.onReportSuccess -> PlaySuccess
 // ChatUIController.onReportWeak    -> PlayWeak
 public class ReportCutscene : MonoBehaviour
 {
-    [Header("Other scripts")]
+    [Header("Andere scripts")]
     public ChatUIController chat;
     public ChatAudio chatAudio;
-    public EvidenceCapture evidenceCapture; // only used for its screenshot sound
+    public EvidenceCapture evidenceCapture;     // alleen voor het screenshotgeluid
 
-    [Header("Overlay + popup")]
+    [Header("Donkere laag + venster")]
     public Image darkOverlay;
     public RectTransform popup;
     public CanvasGroup popupGroup;
     public Image popupFlash;
 
-    [Header("Popup parts")]
+    [Header("Onderdelen van het venster")]
     public RectTransform thumbRow;
     public TMP_Text proofText;
     public TMP_Text reasonText;
@@ -29,26 +33,26 @@ public class ReportCutscene : MonoBehaviour
     public Image progressFillImage;
     public TMP_Text statusText;
 
-    [Header("Ending screens")]
+    [Header("Eindschermen")]
     public GameObject successScreen;
     public TMP_Text successText;
     public GameObject weakScreen;
     public TMP_Text weakText;
     public Image partnerFeed;
 
-    [Header("Words")]
+    [Header("Teksten")]
     [TextArea] public string reason = "he knows where i live.\nhe wont stop messaging me.";
     public string[] hisLinesWhileSending = { "?", "what are u doing", "{name}" };
     public string hisLineAfterFail = "nice try {name}";
 
-    [Header("Sounds")]
-    public AudioSource endSting;              // quiet knock at the very end of the good ending
+    [Header("Geluid")]
+    public AudioSource endSting;              // zacht geklop helemaal aan het eind van het goede einde
     [Range(0f, 1f)] public float endStingVolume = 0.35f;
 
     [Header("Timing")]
     public float reasonTypeSpeed = 0.05f;
     public float endingTypeSpeed = 0.06f;
-    [Range(0f, 1f)] public float popupSeeThrough = 0.2f; // how see-through the popup gets while he types
+    [Range(0f, 1f)] public float popupSeeThrough = 0.2f;   // hoe doorzichtig het venster wordt als hij typt
 
     Color blue = new Color(0.2f, 0.55f, 1f);
     Color red = new Color(0.85f, 0.15f, 0.15f);
@@ -64,40 +68,41 @@ public class ReportCutscene : MonoBehaviour
         StartCoroutine(Run(false));
     }
 
+    // de hele cutscene, stap voor stap
     IEnumerator Run(bool success)
     {
         ResetPopup();
 
-        // 1. dim the chat
+        // 1. de chat wordt donkerder
         darkOverlay.gameObject.SetActive(true);
         yield return FadeAlpha(darkOverlay, 0f, 0.6f, 0.6f);
 
-        // 2. popup pops in
+        // 2. het venster springt in beeld
         yield return PopIn();
         yield return new WaitForSeconds(0.6f);
 
-        // 3. attach every screenshot
+        // 3. alle screenshots erin
         yield return AttachScreenshots();
         yield return new WaitForSeconds(0.5f);
 
-        // 4. type the reason
+        // 4. de reden typt zichzelf
         yield return TypeReason();
         yield return new WaitForSeconds(0.6f);
 
-        // 5. hit submit
+        // 5. op submit drukken
         yield return PressSubmit();
 
-        // 6. sending... and he notices
+        // 6. versturen... en hij merkt het
         yield return Sending(success);
 
-        // 7. the split
+        // 7. het einde splitst
         if (success)
             yield return SuccessEnd();
         else
             yield return WeakEnd();
     }
 
-    // ---------- steps ----------
+    // ---------- de stappen ----------
 
     void ResetPopup()
     {
@@ -126,7 +131,7 @@ public class ReportCutscene : MonoBehaviour
         {
             t += Time.deltaTime;
             float k = Mathf.Clamp01(t / time);
-            k = 1f - (1f - k) * (1f - k); // ease out
+            k = 1f - (1f - k) * (1f - k);   // eerst snel, dan langzaam (ease out)
             popup.localScale = Vector3.one * Mathf.Lerp(0.85f, 1f, k);
             popupGroup.alpha = k;
             yield return null;
@@ -139,7 +144,7 @@ public class ReportCutscene : MonoBehaviour
     {
         int count = GameState.Evidence;
 
-        // make the pictures smaller if there are a lot of them
+        // de plaatjes kleiner maken als het er veel zijn
         float rowWidth = thumbRow.rect.width;
         float spacing = 16f;
         float width = Mathf.Min(200f, (rowWidth - spacing * (count - 1)) / Mathf.Max(count, 1));
@@ -156,7 +161,7 @@ public class ReportCutscene : MonoBehaviour
             if (i < GameState.Shots.Count && GameState.Shots[i] != null)
                 raw.texture = GameState.Shots[i];
             else
-                raw.color = new Color(0.75f, 0.75f, 0.75f); // no picture saved, gray box
+                raw.color = new Color(0.75f, 0.75f, 0.75f);   // geen foto bewaard: grijs vakje
 
             thumb.GetComponent<Outline>().effectColor = new Color(0f, 0f, 0f, 0.6f);
 
@@ -164,7 +169,7 @@ public class ReportCutscene : MonoBehaviour
             StartCoroutine(FlashPopup());
             proofText.text = "proof attached: " + (i + 1);
 
-            // slap it in: big -> normal
+            // erin "ploffen": groot -> normaal
             float t = 0f;
             while (t < 0.2f)
             {
@@ -214,8 +219,8 @@ public class ReportCutscene : MonoBehaviour
 
         yield return FillBar(0f, 0.7f, 2f);
 
-        // the bar gets stuck and he starts typing in the chat behind the popup
-        // (popup goes see-through so u can read him)
+        // de balk loopt vast en hij begint te typen in de chat achter het venster
+        // (het venster wordt doorzichtig zodat je hem kunt lezen)
         yield return new WaitForSeconds(0.8f);
         yield return FadeGroup(popupGroup, 1f, popupSeeThrough, 0.3f);
         foreach (string line in hisLinesWhileSending)
@@ -244,19 +249,19 @@ public class ReportCutscene : MonoBehaviour
 
         yield return new WaitForSeconds(1f);
 
-        // his camera cuts out
+        // zijn camera valt uit
         yield return FadeGroup(popupGroup, 1f, popupSeeThrough, 0.3f);
         chat.AppendToChatLog("System", "stranger has disconnected.");
         yield return FadeColor(partnerFeed, partnerFeed.color, Color.black, 0.4f);
 
         yield return new WaitForSeconds(2f);
 
-        // slow fade to black
+        // langzaam naar zwart
         yield return FadeAlpha(darkOverlay, 0.6f, 1f, 1.2f);
         popup.gameObject.SetActive(false);
         yield return new WaitForSeconds(1f);
 
-        // fade into the desktop and type the ending
+        // het bureaublad verschijnt en de eindtekst typt zich
         successScreen.SetActive(true);
         successText.maxVisibleCharacters = 0;
         yield return FadeAlpha(darkOverlay, 1f, 0f, 1.5f);
@@ -265,7 +270,7 @@ public class ReportCutscene : MonoBehaviour
         yield return TypeEnding(successText);
         EndingTracker.Record("reportSuccess");
 
-        // ...he's still out there
+        // ...hij is er nog steeds
         yield return new WaitForSeconds(2.5f);
         if (endSting != null && endSting.clip != null)
             endSting.PlayOneShot(endSting.clip, endStingVolume);
@@ -287,7 +292,7 @@ public class ReportCutscene : MonoBehaviour
         chat.AppendToChatLog("Partner", hisLineAfterFail);
         yield return new WaitForSeconds(1.8f);
 
-        // hard cut to black, no fade
+        // meteen zwart, geen fade
         SetAlpha(darkOverlay, 1f);
         popup.gameObject.SetActive(false);
         yield return new WaitForSeconds(2f);
@@ -301,8 +306,9 @@ public class ReportCutscene : MonoBehaviour
         EndingTracker.Record("reportWeak");
     }
 
-    // ---------- helpers ----------
+    // ---------- hulpfuncties ----------
 
+    // de eindtekst letter voor letter laten verschijnen
     IEnumerator TypeEnding(TMP_Text text)
     {
         text.ForceMeshUpdate();
@@ -345,6 +351,7 @@ public class ReportCutscene : MonoBehaviour
         SetBar(to);
     }
 
+    // de laadbalk vullen (0 = leeg, 1 = vol)
     void SetBar(float amount)
     {
         progressFill.anchorMax = new Vector2(amount, 1f);

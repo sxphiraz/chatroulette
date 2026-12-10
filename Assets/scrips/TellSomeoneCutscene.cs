@@ -4,17 +4,19 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
-// "text someone" ending: her phone slides up, she picks mom or bestie and texts them.
-// safe or too late depends on the connection meter (GameState.Suspicion).
-// ChatUIController.onTellSomeone -> Play
+// Einde "iemand appen": haar telefoon schuift omhoog, je kiest mom of bestie en zij appt ze.
+// Of je veilig bent hangt af van de Connection Meter (GameState.Suspicion):
+// - laag genoeg  -> "someone listened"
+// - te hoog      -> "too late"
+// Gekoppeld in de Inspector: ChatUIController.onTellSomeone -> Play
 public class TellSomeoneCutscene : MonoBehaviour
 {
-    [Header("Other scripts")]
+    [Header("Andere scripts")]
     public ChatUIController chat;
     public ChatAudio chatAudio;
 
-    [Header("Phone")]
-    public Image backdrop;                // black fade behind the phone
+    [Header("Telefoon")]
+    public Image backdrop;                  // zwarte laag achter de telefoon
     [Range(0f, 1f)] public float backdropAlpha = 0.8f;
     public RectTransform phone;
     public GameObject contactsPage;
@@ -22,41 +24,41 @@ public class TellSomeoneCutscene : MonoBehaviour
     public Button bestieButton;
     public GameObject threadPage;
     public TMP_Text threadTitle;
-    public RectTransform messageView;     // the area with the mask
-    public RectTransform messageContent;  // bubbles go in here
+    public RectTransform messageView;       // het vlak met het masker
+    public RectTransform messageContent;    // hier komen de berichtjes in
     public TMP_FontAsset bubbleFont;
-    public TMP_Text phoneClock;           // shows the player's real time
+    public TMP_Text phoneClock;             // laat de echte tijd van de speler zien
 
-    [Header("Notification banner (his messages pop up on her phone)")]
+    [Header("Melding (zijn berichten verschijnen op haar telefoon)")]
     public RectTransform banner;
     public TMP_Text bannerText;
     public float bannerShownY = -8f;
     public float bannerHiddenY = 120f;
 
-    [Header("Ending screen")]
+    [Header("Eindscherm")]
     public GameObject endingScreen;
     public TMP_Text endingText;
-    public AudioSource endSting;          // knock at the end of "too late"
+    public AudioSource endSting;            // geklop aan het eind van "too late"
 
-    [Header("Who keeps u safe (connection meter has to be this or lower)")]
+    [Header("Wie houdt je veilig (de meter moet zo laag of lager zijn)")]
     public int momSafeMax = 5;
     public int bestieSafeMax = 3;
 
-    [Header("Her texts")]
+    [Header("Haar berichten")]
     public string[] herLines = { "theres this guy on chatroulette", "he knows whats on my desk", "i never showed him my room", "im scared" };
 
-    [Header("Him in the chat while she texts")]
+    [Header("Hij in de chat terwijl zij appt")]
     public string[] hisLinesWhileTexting = { "{name}?", "who r u texting" };
 
-    [Header("Replies")]
+    [Header("Antwoorden")]
     public string[] momReply = { "WHAT", "close the laptop right now", "im coming upstairs" };
     public string[] bestieReply = { "wait what", "ok thats actually scary", "block him and call me" };
 
-    [Header("Too late: texts from the unknown number")]
+    [Header("Te laat: berichten van een onbekend nummer")]
     public string[] unknownLinesMom = { "hi {name} :)", "tell ur mom i said hi" };
     public string[] unknownLinesBestie = { "hi {name} :)", "tell ur bestie i said hi" };
 
-    [Header("Ending text")]
+    [Header("Eindtekst")]
     [TextArea] public string safeTextMom = "mom sat with u until u fell asleep.\n\nthe laptop stayed closed.\nhe never found u.";
     [TextArea] public string safeTextBestie = "ur bestie stayed on call with u all night.\n\nu deleted chatroulette.\nhe never found u.";
     [TextArea] public string tooLateText = "u told them everything.\n\nbut u already told him enough.";
@@ -67,8 +69,8 @@ public class TellSomeoneCutscene : MonoBehaviour
     Color myBubble = new Color(0.2f, 0.55f, 1f);
     Color theirBubble = new Color(0.86f, 0.86f, 0.89f);
 
-    int chosen = -1; // 0 = mom, 1 = bestie
-    float nextY = 0f;
+    int chosen = -1;            // 0 = mom, 1 = bestie, -1 = nog niet gekozen
+    float nextY = 0f;           // waar het volgende berichtje komt
     List<GameObject> bubbles = new List<GameObject>();
     Vector2 phoneShownPos;
 
@@ -91,7 +93,7 @@ public class TellSomeoneCutscene : MonoBehaviour
 
     IEnumerator Run()
     {
-        // 1. everything fades dark, then the phone slides up in the middle
+        // 1. alles wordt donker, de telefoon schuift omhoog in het midden
         chosen = -1;
         if (phoneClock != null) phoneClock.text = GameState.Fill("{time}");
         contactsPage.SetActive(true);
@@ -101,7 +103,7 @@ public class TellSomeoneCutscene : MonoBehaviour
         yield return FadeBackdrop(0f, backdropAlpha, 0.5f);
         yield return SlidePhone(phoneShownPos + new Vector2(0f, -900f), phoneShownPos, 0.45f);
 
-        // 2. wait for the player to pick mom or bestie
+        // 2. wachten tot de speler mom of bestie kiest
         while (chosen < 0)
             yield return null;
 
@@ -112,7 +114,7 @@ public class TellSomeoneCutscene : MonoBehaviour
         threadTitle.text = mom ? "mom" : "bestie";
         yield return new WaitForSeconds(0.6f);
 
-        // 3. she texts them
+        // 3. zij appt ze
         foreach (string line in herLines)
         {
             if (chatAudio != null) chatAudio.StartTyping();
@@ -122,7 +124,7 @@ public class TellSomeoneCutscene : MonoBehaviour
             yield return new WaitForSeconds(0.4f);
         }
 
-        // 4. he notices (he can see her on camera...) and it pops up on her phone
+        // 4. hij merkt het (hij ziet haar op camera...) en het verschijnt op haar telefoon
         yield return new WaitForSeconds(0.8f);
         foreach (string line in hisLinesWhileTexting)
         {
@@ -131,7 +133,7 @@ public class TellSomeoneCutscene : MonoBehaviour
             yield return new WaitForSeconds(0.3f);
         }
 
-        // 5. they reply
+        // 5. zij antwoorden
         string[] reply = mom ? momReply : bestieReply;
         foreach (string line in reply)
         {
@@ -143,10 +145,10 @@ public class TellSomeoneCutscene : MonoBehaviour
             yield return new WaitForSeconds(0.7f);
         }
 
-        // 6. safe or too late?
+        // 6. veilig of te laat?
         int safeMax = mom ? momSafeMax : bestieSafeMax;
         bool safe = GameState.Suspicion <= safeMax;
-        Debug.Log("[TellSomeone] meter = " + GameState.Suspicion + ", safe if <= " + safeMax + " -> " + (safe ? "SAFE" : "TOO LATE"));
+        Debug.Log("[IemandAppen] meter = " + GameState.Suspicion + ", veilig als <= " + safeMax + " -> " + (safe ? "VEILIG" : "TE LAAT"));
 
         if (safe)
             yield return SafeEnd(mom);
@@ -160,7 +162,7 @@ public class TellSomeoneCutscene : MonoBehaviour
         yield return ShowBanner("dont ignore me");
         yield return new WaitForSeconds(0.5f);
 
-        // the laptop closes: straight to black
+        // de laptop gaat dicht: meteen zwart
         if (chatAudio != null)
         {
             chatAudio.PlayClick();
@@ -179,7 +181,7 @@ public class TellSomeoneCutscene : MonoBehaviour
     {
         yield return new WaitForSeconds(1f);
 
-        // new texts from a number she doesn't know
+        // nieuwe berichten van een nummer dat zij niet kent
         if (chatAudio != null) chatAudio.PlayClick();
         yield return Shake(phone, 0.35f, 10f);
         ClearBubbles();
@@ -199,7 +201,7 @@ public class TellSomeoneCutscene : MonoBehaviour
 
         yield return new WaitForSeconds(1.2f);
 
-        // hard cut to black
+        // meteen zwart
         if (chatAudio != null) chatAudio.StopEerie();
         ShowEndingScreen("");
         phone.gameObject.SetActive(false);
@@ -214,7 +216,7 @@ public class TellSomeoneCutscene : MonoBehaviour
             endSting.Play();
     }
 
-    // ---------- notification banner ----------
+    // ---------- melding bovenaan de telefoon ----------
 
     IEnumerator ShowBanner(string msg)
     {
@@ -236,22 +238,22 @@ public class TellSomeoneCutscene : MonoBehaviour
         {
             t += Time.deltaTime;
             float k = Mathf.Clamp01(t / time);
-            k = 1f - (1f - k) * (1f - k); // ease out
+            k = 1f - (1f - k) * (1f - k);   // ease out
             banner.anchoredPosition = new Vector2(0f, Mathf.Lerp(fromY, toY, k));
             yield return null;
         }
         banner.anchoredPosition = new Vector2(0f, toY);
     }
 
-    // ---------- phone bubbles ----------
+    // ---------- berichtjes in de telefoon ----------
 
+    // maakt een tekstwolkje (mine = true: blauw rechts, false: grijs links)
     void AddBubble(string msg, bool mine)
     {
         msg = GameState.Fill(msg);
         float maxTextWidth = 250f;
         float padX = 14f;
         float padY = 8f;
-        float areaWidth = messageContent.rect.width;
 
         GameObject bubble = new GameObject("bubble", typeof(RectTransform), typeof(Image));
         bubble.transform.SetParent(messageContent, false);
@@ -266,7 +268,7 @@ public class TellSomeoneCutscene : MonoBehaviour
         text.text = msg;
         text.raycastTarget = false;
 
-        // work out how big the bubble needs to be
+        // uitrekenen hoe groot het wolkje moet zijn
         float width = Mathf.Min(text.GetPreferredValues(msg).x, maxTextWidth);
         float height = text.GetPreferredValues(msg, width, 0f).y;
 
@@ -307,21 +309,21 @@ public class TellSomeoneCutscene : MonoBehaviour
         ScrollToBottom();
     }
 
+    // passen de berichtjes niet meer op het scherm? dan schuiven ze omhoog
     void ScrollToBottom()
     {
-        // if the messages are taller than the screen, push them up
         float overflow = Mathf.Max(0f, nextY - messageView.rect.height);
         messageContent.anchoredPosition = new Vector2(0f, overflow);
     }
 
-    // ---------- helpers ----------
+    // ---------- hulpfuncties ----------
 
     void ShowEndingScreen(string text)
     {
         endingText.text = text;
         endingText.maxVisibleCharacters = 0;
         endingScreen.SetActive(true);
-        backdrop.gameObject.SetActive(false); // it sits above the ending screen, so hide it
+        backdrop.gameObject.SetActive(false);   // die ligt boven het eindscherm, dus verbergen
     }
 
     IEnumerator FadeBackdrop(float from, float to, float time)
@@ -336,6 +338,7 @@ public class TellSomeoneCutscene : MonoBehaviour
         backdrop.color = new Color(0f, 0f, 0f, to);
     }
 
+    // de eindtekst letter voor letter laten verschijnen
     IEnumerator TypeEnding(TMP_Text text)
     {
         text.text = GameState.Fill(text.text);
@@ -357,7 +360,7 @@ public class TellSomeoneCutscene : MonoBehaviour
         {
             t += Time.deltaTime;
             float k = Mathf.Clamp01(t / time);
-            k = 1f - (1f - k) * (1f - k); // ease out
+            k = 1f - (1f - k) * (1f - k);   // ease out
             phone.anchoredPosition = Vector2.Lerp(from, to, k);
             yield return null;
         }

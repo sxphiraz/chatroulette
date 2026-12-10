@@ -2,14 +2,14 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
 
-// an invisible clickable area on her webcam (a poster, the dresser...)
-// hover = faint highlight, click = she thinks about it
+// Een onzichtbaar klikbaar vlak op haar webcam (een poster, de kast...).
+// Muis erop = lichte markering, klikken = zij denkt erover na.
 public class RoomHotspot : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
 {
     public RoomThoughts thoughts;
     [TextArea] public string thought;
-    public int suspicionChange = -1;   // noticing stuff makes u more careful
-    public string setFlag;
+    public int suspicionChange = -1;    // dingen opmerken maakt je voorzichtiger
+    public string setFlag;              // zodat zijn zinnen erop kunnen reageren (bv. NoticedWindow)
 
     [HideInInspector] public bool noticed = false;
 

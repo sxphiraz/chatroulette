@@ -2,18 +2,19 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
-// one ending box on the story map
+// Eén vakje met een einde op de verhaalkaart
 [System.Serializable]
 public class MapEnding
 {
-    public string id;               // same id as in EndingTracker
-    public string howToGetIt;       // shown once u found it, like "report him (2+ proof)"
+    public string id;               // hetzelfde id als in EndingTracker
+    public string howToGetIt;       // zichtbaar zodra je het hebt gevonden, bv. "report him w 2+ proof"
     public Image box;
     public TMP_Text nameText;
     public TMP_Text howText;
 }
 
-// the flowchart of the whole story. found endings show their name, the rest show ???
+// De verhaalkaart (story map): een schema van het hele verhaal.
+// Gevonden eindes laten hun naam zien, de rest staat op ???
 public class StoryMap : MonoBehaviour
 {
     public GameObject panel;
@@ -24,8 +25,8 @@ public class StoryMap : MonoBehaviour
     public MapEnding[] endings;
     public MapEnding bonus;
 
-    Color foundColor = new Color(0.16f, 0.42f, 0.28f);
-    Color lockedColor = new Color(0.22f, 0.22f, 0.25f);
+    Color foundColor = new Color(0.16f, 0.42f, 0.28f);     // groen
+    Color lockedColor = new Color(0.22f, 0.22f, 0.25f);    // grijs
 
     void Start()
     {
@@ -45,14 +46,15 @@ public class StoryMap : MonoBehaviour
         panel.SetActive(false);
     }
 
+    // alle vakjes bijwerken
     void Refresh()
     {
         foreach (MapEnding e in endings)
             Fill(e, EndingTracker.Has(e.id));
 
-        // the bonus: locked until every ending is found
+        // de bonus: op slot totdat je alle eindes hebt
         bool allFound = EndingTracker.FoundCount >= EndingTracker.Total;
-        bool bonusFound = PlayerPrefs.GetInt("ending_" + bonus.id, 0) == 1;
+        bool bonusFound = EndingTracker.Has(bonus.id);
         Fill(bonus, bonusFound);
         if (!bonusFound)
             bonus.howText.text = allFound ? "unlocked! start screen" : "find every ending first";
@@ -60,6 +62,7 @@ public class StoryMap : MonoBehaviour
         progressText.text = "endings found: " + EndingTracker.FoundCount + "/" + EndingTracker.Total;
     }
 
+    // één vakje: gevonden = groen met naam, anders grijs met ???
     void Fill(MapEnding e, bool found)
     {
         e.nameText.text = found ? EndingTracker.NameOf(e.id) : "???";

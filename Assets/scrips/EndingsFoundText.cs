@@ -1,7 +1,7 @@
 using UnityEngine;
 using TMPro;
 
-// shows "endings found: X/Y" (put it on a text on the start screen)
+// Laat "endings found: X/Y" zien op het startscherm.
 public class EndingsFoundText : MonoBehaviour
 {
     public TMP_Text label;
@@ -17,7 +17,7 @@ public class EndingsFoundText : MonoBehaviour
         label.text = "endings found: " + EndingTracker.FoundCount + "/" + EndingTracker.Total;
     }
 
-    // right click this component in the inspector -> "Reset all endings"
+    // rechtermuisknop op dit component in de Inspector > "Reset all endings"
     [ContextMenu("Reset all endings")]
     void ResetEndings()
     {

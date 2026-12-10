@@ -3,6 +3,8 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
+// De screenshotknop. Bij een enge zin gaat hij even aan (een "venster" van een paar seconden).
+// Druk je op tijd, dan telt het als bewijs en wordt er een echte foto van het scherm gemaakt.
 public class EvidenceCapture : MonoBehaviour
 {
     [Header("UI")]
@@ -10,21 +12,22 @@ public class EvidenceCapture : MonoBehaviour
     public TMP_Text proofCounterText;
     public Image flashImage;
 
-    [Header("Settings")]
+    [Header("Instellingen")]
     public float flashTime = 0.25f;
 
-    [Header("Audio (optional)")]
+    [Header("Geluid (optioneel)")]
     public AudioSource audioSource;
     public AudioClip screenshotSound;
     [Range(0f, 1f)] public float screenshotVolume = 0.8f;
 
-    float windowEndsAt;
+    float windowEndsAt;                 // tot wanneer de knop aan staat
+    bool capturedThisWindow = true;     // is er in dit venster al een screenshot gemaakt?
 
+    // staat het screenshot-venster nu open?
     public bool WindowOpen
     {
         get { return Time.time < windowEndsAt && !capturedThisWindow; }
     }
-    bool capturedThisWindow = true;
 
     void OnEnable()
     {
@@ -50,7 +53,7 @@ public class EvidenceCapture : MonoBehaviour
             screenshotButton.gameObject.SetActive(false);
     }
 
-    // called by ChatUIController when a creepy node starts
+    // wordt door ChatUIController aangeroepen bij een enge zin
     public void OpenWindow(float seconds)
     {
         windowEndsAt = Time.time + seconds;
@@ -62,6 +65,7 @@ public class EvidenceCapture : MonoBehaviour
 
     void Update()
     {
+        // tijd voorbij? knop weer weg
         if (screenshotButton != null && screenshotButton.gameObject.activeSelf && Time.time >= windowEndsAt)
             screenshotButton.gameObject.SetActive(false);
     }
@@ -75,7 +79,7 @@ public class EvidenceCapture : MonoBehaviour
         if (counts)
         {
             capturedThisWindow = true;
-           GameState.AddEvidence();
+            GameState.AddEvidence();
             screenshotButton.gameObject.SetActive(false);
             StartCoroutine(TakePictureThenFlash());
         }
@@ -84,12 +88,12 @@ public class EvidenceCapture : MonoBehaviour
             StartCoroutine(Flash());
         }
 
-       if (audioSource != null && screenshotSound != null)
+        if (audioSource != null && screenshotSound != null)
             audioSource.PlayOneShot(screenshotSound, screenshotVolume);
         UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(null);
     }
 
-    // grab the real screen first (so the white flash isn't in the picture), then flash
+    // eerst het echte scherm vastleggen (zonder de witte flits), daarna pas flitsen
     IEnumerator TakePictureThenFlash()
     {
         yield return new WaitForEndOfFrame();
@@ -104,6 +108,7 @@ public class EvidenceCapture : MonoBehaviour
             proofCounterText.text = "proof: " + count;
     }
 
+    // korte witte flits, zoals een camera
     IEnumerator Flash()
     {
         if (flashImage == null) yield break;

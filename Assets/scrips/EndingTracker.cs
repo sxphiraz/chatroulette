@@ -1,13 +1,16 @@
+using System.Collections.Generic;
 using UnityEngine;
 
-// remembers which endings the player has found (saved with PlayerPrefs, so it stays after closing the game)
+// Onthoudt welke eindes de speler heeft gevonden.
+// Dit wordt opgeslagen met PlayerPrefs, dus het blijft bewaard als je het spel afsluit.
 public static class EndingTracker
 {
-    // every ending in the game. when u add a new ending, add its id AND its name here (same spot in both lists)
-    public static readonly string[] AllIds   = { "desktop",        "stalker",     "reportSuccess", "reportWeak",       "tellSafe",        "tellTooLate", "skipEarly" };
+    // alle eindes van het spel. Voeg je een einde toe? Zet dan het id, de naam en de hint
+    // op DEZELFDE plek in alle drie de lijsten.
+    public static readonly string[] AllIds   = { "desktop",        "stalker",     "reportSuccess", "reportWeak",       "tellSafe",         "tellTooLate", "skipEarly" };
     public static readonly string[] AllNames = { "that was weird", "knock knock", "banned",        "not enough proof", "someone listened", "too late",    "u cant skip me" };
 
-    // a vague hint for each ending (same order as above), shown after u find a different one
+    // een vage hint per einde, die je ziet nadat je een ánder einde hebt gevonden
     public static readonly string[] AllHints =
     {
         "hint: sometimes the best move is just leaving",
@@ -19,18 +22,10 @@ public static class EndingTracker
         "hint: what if u never let him get weird?",
     };
 
-    // a hint for a random ending u haven't found yet
-    public static string GetHint()
-    {
-        System.Collections.Generic.List<string> hints = new System.Collections.Generic.List<string>();
-        for (int i = 0; i < AllIds.Length; i++)
-            if (!Has(AllIds[i]) && i < AllHints.Length) hints.Add(AllHints[i]);
+    // het bonus-einde (praten met de vreemden). Telt niet mee in de X/7.
+    public const string BonusId = "not alone";
 
-        if (hints.Count == 0) return "u found every ending.";
-        return hints[Random.Range(0, hints.Count)];
-    }
-
-    // tells the popup "an ending was just found" (id, is it new?)
+    // laat het eindes-schermpje weten: "er is net een einde gevonden" (id, is het nieuw?)
     public static event System.Action<string, bool> OnEndingFound;
 
     public static int Total
@@ -38,6 +33,7 @@ public static class EndingTracker
         get { return AllIds.Length; }
     }
 
+    // heeft de speler dit einde al eens gehaald?
     public static bool Has(string id)
     {
         return PlayerPrefs.GetInt("ending_" + id, 0) == 1;
@@ -61,8 +57,19 @@ public static class EndingTracker
         return id;
     }
 
-    // sets flags so his lines can react to ur past runs:
-    // "ReturningPlayer" if u finished at least one run, and "Last_<id>" for how the last one ended
+    // een hint voor een willekeurig einde dat je nog niet hebt
+    public static string GetHint()
+    {
+        List<string> hints = new List<string>();
+        for (int i = 0; i < AllIds.Length; i++)
+            if (!Has(AllIds[i]) && i < AllHints.Length) hints.Add(AllHints[i]);
+
+        if (hints.Count == 0) return "u found every ending.";
+        return hints[Random.Range(0, hints.Count)];
+    }
+
+    // zet flags zodat zijn zinnen kunnen reageren op je vorige potje:
+    // "ReturningPlayer" als je al eens een einde hebt gehaald, en "Last_<id>" voor hoe het laatste eindigde
     public static void ApplyMemoryFlags()
     {
         string last = PlayerPrefs.GetString("lastEnding", "");
@@ -73,31 +80,31 @@ public static class EndingTracker
         GameState.SetValue("runs", PlayerPrefs.GetInt("endingsReached", 0).ToString());
     }
 
-    // call this when an ending is reached
+    // roep dit aan als een einde gehaald is
     public static void Record(string id)
     {
         bool isNew = !Has(id);
         if (isNew)
             PlayerPrefs.SetInt("ending_" + id, 1);
 
-        // he remembers how ur last run ended
+        // hij onthoudt hoe je laatste potje eindigde
         PlayerPrefs.SetString("lastEnding", id);
         PlayerPrefs.SetInt("endingsReached", PlayerPrefs.GetInt("endingsReached", 0) + 1);
         PlayerPrefs.Save();
 
-        Debug.Log("[EndingTracker] " + id + (isNew ? " (NEW)" : "") + " - found " + FoundCount + "/" + Total);
+        Debug.Log("[EndingTracker] " + id + (isNew ? " (NIEUW)" : "") + " - gevonden " + FoundCount + "/" + Total);
         if (OnEndingFound != null) OnEndingFound(id, isNew);
     }
 
-    // wipes all progress (for testing)
+    // wist alle voortgang (handig bij het testen)
     public static void ResetAll()
     {
         foreach (string id in AllIds)
             PlayerPrefs.DeleteKey("ending_" + id);
-        PlayerPrefs.DeleteKey("ending_not alone");
+        PlayerPrefs.DeleteKey("ending_" + BonusId);
         PlayerPrefs.DeleteKey("lastEnding");
         PlayerPrefs.DeleteKey("endingsReached");
         PlayerPrefs.Save();
-        Debug.Log("[EndingTracker] all endings reset");
+        Debug.Log("[EndingTracker] alle eindes gewist");
     }
 }

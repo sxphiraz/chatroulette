@@ -1,32 +1,38 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+// Alles wat het spel tijdens één potje onthoudt:
+// flags (keuzes), opgeslagen waardes (zoals haar naam), de meter en het bewijs.
+// "static" betekent: er is er maar één van, en elk script kan erbij.
 public static class GameState
 {
     static readonly HashSet<string> flags = new HashSet<string>();
     static readonly Dictionary<string, string> values = new Dictionary<string, string>();
 
+    // de Connection Meter (0 t/m 10): gaat omhoog als zij te veel deelt
     public static int Suspicion { get; private set; }
     public static event System.Action<int> OnSuspicionChanged;
 
+    // hoeveel screenshots (bewijs) zij heeft gemaakt
     public static int Evidence { get; private set; }
     public static event System.Action<int> OnEvidenceChanged;
+
+    // de echte plaatjes van de screenshotknop (gebruikt in de rapporteer-cutscene en op het bureaublad)
+    public static List<Texture2D> Shots = new List<Texture2D>();
 
     public static void AddEvidence()
     {
         Evidence++;
-        Debug.Log("[GameState] evidence is now " + Evidence);
+        Debug.Log("[GameState] bewijs is nu " + Evidence);
         OnEvidenceChanged?.Invoke(Evidence);
     }
-
-    // the actual pictures from the screenshot button (used in the report cutscene)
-    public static List<Texture2D> Shots = new List<Texture2D>();
 
     public static void AddShot(Texture2D shot)
     {
         Shots.Add(shot);
     }
 
+    // alles weer op nul voor een nieuw potje
     public static void Reset()
     {
         flags.Clear();
@@ -44,10 +50,10 @@ public static class GameState
     {
         if (string.IsNullOrEmpty(flag)) return;
         flags.Add(flag.Trim());
-        Debug.Log("[GameState] flag set: " + flag);
+        Debug.Log("[GameState] flag gezet: " + flag);
     }
 
-    // "toldRealName" = flag is set, "!toldRealName" = flag is NOT set
+    // "ToldName" = de flag is gezet, "!ToldName" = de flag is NIET gezet
     public static bool Check(string condition)
     {
         if (string.IsNullOrEmpty(condition)) return true;
@@ -60,7 +66,7 @@ public static class GameState
     {
         if (amount == 0) return;
         Suspicion = Mathf.Clamp(Suspicion + amount, 0, 10);
-        Debug.Log("[GameState] suspicion is now " + Suspicion);
+        Debug.Log("[GameState] meter is nu " + Suspicion);
         OnSuspicionChanged?.Invoke(Suspicion);
     }
 
@@ -76,25 +82,29 @@ public static class GameState
         return values.TryGetValue(key, out string v) ? v : fallback;
     }
 
-    // Replaces {name}, {age}, etc. in a line with the saved values
+    // Vervangt {name}, {proof}, {time} enz. in een zin door de echte waardes
     public static string Fill(string text)
     {
         if (string.IsNullOrEmpty(text) || text.IndexOf('{') < 0) return text;
+
+        // eerst alles wat is opgeslagen (zoals {name} als zij haar naam heeft gegeven)
         foreach (var kv in values)
             text = text.Replace("{" + kv.Key + "}", kv.Value);
 
+        // geen naam gegeven? dan noemt hij haar "cutie"
         text = text.Replace("{name}", "cutie");
         text = text.Replace("{proof}", Evidence.ToString());
 
-        // the player's real time, like "2:14 am"
+        // de echte tijd van de speler, zoals "2:14 am"
         string now = System.DateTime.Now.ToString("h:mm tt", System.Globalization.CultureInfo.InvariantCulture).ToLower();
         text = text.Replace("{time}", now);
 
-        // a whole line about the time: different at night vs during the day
+        // een hele zin over de tijd: 's nachts anders dan overdag
         int hour = System.DateTime.Now.Hour;
         bool night = hour >= 22 || hour < 5;
         string timeLine = night ? "its " + now + " and ur still up lol" : "its " + now + " for u right?";
         text = text.Replace("{timeline}", timeLine);
+
         return text;
     }
 }

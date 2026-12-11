@@ -20,6 +20,7 @@ Gemaakt voor het keuzedeel Basis programmeren van games Software Developer, leer
 | Keuzes, screenshot, Next, telefoon | muis |
 | Dingen in je kamer bekijken | klik op je eigen webcam |
 | Bestanden bekijken na een einde | klik op de icoontjes op het bureaublad |
+| Game afsluiten | **Esc** |
 
 ## Mappen
 

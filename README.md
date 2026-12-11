@@ -6,7 +6,7 @@ Gemaakt voor het keuzedeel Basis programmeren van games Software Developer, leer
 
 ## Downloaden
 
-[Chatroulette_Windows.zip](https://github.com/sxphiraz/chatroulette/raw/gh-pages/Chatroulette_Windows.zip) uitpakken en `Chatroulette.exe` openen.
+[Chatroulette_Windows.zip](https://github.com/sxphiraz/chatroulette/raw/gh-pages/Chatroulette_Windows.zip).
 
 ## Starten in Unity
 

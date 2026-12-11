@@ -3,8 +3,6 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
-// De screenshotknop. Bij een enge zin gaat hij even aan (een "venster" van een paar seconden).
-// Druk je op tijd, dan telt het als bewijs en wordt er een echte foto van het scherm gemaakt.
 public class EvidenceCapture : MonoBehaviour
 {
     [Header("UI")]
@@ -20,10 +18,9 @@ public class EvidenceCapture : MonoBehaviour
     public AudioClip screenshotSound;
     [Range(0f, 1f)] public float screenshotVolume = 0.8f;
 
-    float windowEndsAt;                 // tot wanneer de knop aan staat
-    bool capturedThisWindow = true;     // is er in dit venster al een screenshot gemaakt?
+    float windowEndsAt;
+    bool capturedThisWindow = true;
 
-    // staat het screenshot-venster nu open?
     public bool WindowOpen
     {
         get { return Time.time < windowEndsAt && !capturedThisWindow; }
@@ -53,7 +50,6 @@ public class EvidenceCapture : MonoBehaviour
             screenshotButton.gameObject.SetActive(false);
     }
 
-    // wordt door ChatUIController aangeroepen bij een enge zin
     public void OpenWindow(float seconds)
     {
         windowEndsAt = Time.time + seconds;
@@ -65,7 +61,6 @@ public class EvidenceCapture : MonoBehaviour
 
     void Update()
     {
-        // tijd voorbij? knop weer weg
         if (screenshotButton != null && screenshotButton.gameObject.activeSelf && Time.time >= windowEndsAt)
             screenshotButton.gameObject.SetActive(false);
     }
@@ -93,7 +88,6 @@ public class EvidenceCapture : MonoBehaviour
         UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(null);
     }
 
-    // eerst het echte scherm vastleggen (zonder de witte flits), daarna pas flitsen
     IEnumerator TakePictureThenFlash()
     {
         yield return new WaitForEndOfFrame();
@@ -108,7 +102,6 @@ public class EvidenceCapture : MonoBehaviour
             proofCounterText.text = "proof: " + count;
     }
 
-    // korte witte flits, zoals een camera
     IEnumerator Flash()
     {
         if (flashImage == null) yield break;

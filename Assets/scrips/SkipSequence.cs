@@ -3,8 +3,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Het begin van het spel: je skipt een paar vreemden (elke toets = volgende),
-// daarna kom je bij hem uit en begint het gesprek.
 public class SkipSequence : MonoBehaviour
 {
     [Header("Het webcamvak van de ander")]
@@ -25,11 +23,9 @@ public class SkipSequence : MonoBehaviour
     [Header("Geluid")]
     public ChatAudio chatAudio;
 
-    // welke vreemden er deze keer voorbij zijn gekomen
     List<Sprite> shownStrangers = new List<Sprite>();
     public IReadOnlyList<Sprite> ShownStrangers => shownStrangers;
 
-    // de startknop roept dit aan
     public void BeginSkips()
     {
         if (chatAudio != null)
@@ -42,7 +38,6 @@ public class SkipSequence : MonoBehaviour
         StartCoroutine(RunSkips());
     }
 
-    // de foto's in een willekeurige volgorde zetten (zoals kaarten schudden)
     List<Sprite> BuildShuffledDeck()
     {
         List<Sprite> deck = new List<Sprite>(randomStrangerSprites);
@@ -72,7 +67,6 @@ public class SkipSequence : MonoBehaviour
 
             for (int i = 0; i < skipCount; i++)
             {
-                // stapel op? opnieuw schudden, maar niet twee keer dezelfde achter elkaar
                 if (next >= deck.Count)
                 {
                     Sprite last = deck[deck.Count - 1];
@@ -91,12 +85,10 @@ public class SkipSequence : MonoBehaviour
                 partnerFeedImage.sprite = stranger;
                 partnerFeedImage.color = Color.white;
 
-                // wachten tot de speler een toets indrukt
                 yield return StartCoroutine(WaitForAnyKey());
             }
         }
 
-        // klaar met skippen: zijn echte foto (staat in de achtergrond) wordt zichtbaar
         partnerFeedImage.color = new Color(1f, 1f, 1f, 0f);
 
         yield return new WaitForSeconds(1.5f);

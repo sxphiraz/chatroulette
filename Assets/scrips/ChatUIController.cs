@@ -5,13 +5,9 @@ using UnityEngine.UI;
 using UnityEngine.Events;
 using TMPro;
 
-// Het hart van het spel: speelt het gesprek af, node voor node.
-// - zijn berichten verschijnen met een "typing..." indicator ervoor
-// - haar berichten typ je zelf (elke toets = volgende letters, Enter = versturen)
-// - bij een keuze-node komen er knoppen, en sommige keuzes starten een einde
 public class ChatUIController : MonoBehaviour
 {
-    // ======================== INSTELLINGEN (Inspector) ========================
+    // instellingen
 
     [Header("Chatlog")]
     public TMP_Text chatLogText;
@@ -48,8 +44,8 @@ public class ChatUIController : MonoBehaviour
     public string[] ignoreLines = { "??", "hello?", "{name}??", "u still there", "dont ignore me" };
 
     [Header("Na de bunny plush-zin raakt zij in paniek")]
-    public float scaredTypoMultiplier = 3f;  // veel meer typfouten
-    public float scaredShake = 3f;           // zoveel pixels trilt de invoerbalk
+    public float scaredTypoMultiplier = 3f;
+    public float scaredShake = 3f;
 
     [Header("Typgevoel")]
     [Range(0f, 0.3f)] public float minCharDelay = 0.03f;
@@ -67,46 +63,41 @@ public class ChatUIController : MonoBehaviour
     public EvidenceCapture evidenceCapture;
     public float evidenceWindowSeconds = 6f;
 
-    // ======================== BERICHTEN VOOR ANDERE SCRIPTS ========================
+    // events
 
-    // gaat af als er een nieuwe node begint (de Next-knop luistert hiernaar)
     public System.Action<DialogueNode> OnNodeStarted;
 
-    // gaat af als een gesprek ophoudt (geen keuzes en geen volgende node), voor de bonus
     public System.Action OnConversationEnded;
 
-    // ======================== INTERNE VARIABELEN ========================
+    // intern
 
-    bool scared = false;                // wordt true na de bunny plush-zin
-    Color feedBeforeDisconnect;         // zijn webcamkleur voordat hij "disconnect"
+    bool scared = false;
+    Color feedBeforeDisconnect;
 
-    bool waitingForPlayer = false;      // wachten we op de speler? (voor het negeren)
-    bool nudging = false;               // is hij nu een "??" aan het sturen?
-    float idleSince;                    // sinds wanneer doet de speler niks
+    bool waitingForPlayer = false;
+    bool nudging = false;
+    float idleSince;
     int nudgesSent = 0;
 
-    // ======================== STARTEN ========================
+    // starten
 
     void Start()
     {
         typingIndicatorCover.SetActive(true);
     }
 
-    // een nieuw potje: alles resetten en bij de eerste node beginnen
     public void BeginDialogue()
     {
         GameState.Reset();
-        EndingTracker.ApplyMemoryFlags();   // hij onthoudt hoe je vorige potje eindigde
+        EndingTracker.ApplyMemoryFlags();
         PlayNode(startNode);
     }
 
-    // beginnen bij een willekeurige node (de vreemden-bonus gebruikt dit)
     public void BeginDialogue(DialogueNode node)
     {
         PlayNode(node);
     }
 
-    // stopt het gesprek precies waar het is (als je hem skipt)
     public void StopChat()
     {
         StopWaiting();
@@ -117,7 +108,7 @@ public class ChatUIController : MonoBehaviour
         inputDisplayText.text = "";
     }
 
-    // ======================== EEN NODE AFSPELEN ========================
+    // nodes
 
     void PlayNode(DialogueNode node)
     {
@@ -125,7 +116,6 @@ public class ChatUIController : MonoBehaviour
         if (OnNodeStarted != null) OnNodeStarted(node);
         ClearChoices();
 
-        // een nieuw persoon aan de andere kant (bonus)
         if (node.partnerSprite != null && partnerFeedImage != null)
         {
             partnerFeedImage.sprite = node.partnerSprite;
@@ -144,7 +134,7 @@ public class ChatUIController : MonoBehaviour
         {
             StartCoroutine(PlayPartnerBurst(node));
         }
-        else    // zij zelf (You) of het systeem
+        else
         {
             if (hasBurst)
                 StartCoroutine(PlayYouBurst(node));
@@ -153,7 +143,7 @@ public class ChatUIController : MonoBehaviour
         }
     }
 
-    // ======================== ZIJN BERICHTEN ========================
+    // zijn berichten
 
     IEnumerator PlayPartnerBurst(DialogueNode node)
     {
@@ -161,7 +151,6 @@ public class ChatUIController : MonoBehaviour
             ? node.burstMessages
             : new string[] { node.text };
 
-        // staat er ergens in deze node een [ss]-tag?
         bool hasMarker = false;
         foreach (string m in messages)
             if (m.StartsWith("[ss]")) hasMarker = true;
@@ -170,7 +159,6 @@ public class ChatUIController : MonoBehaviour
         {
             string msg = messages[i];
 
-            // [if:Flag] of [if:!Flag] = hij zegt deze zin alleen als dat klopt
             if (msg.StartsWith("[if:"))
             {
                 int end = msg.IndexOf(']');
@@ -179,7 +167,6 @@ public class ChatUIController : MonoBehaviour
                 if (!GameState.Check(condition)) continue;
             }
 
-            // [sys] = een systeembericht, zoals ">stranger has disconnected"
             if (msg.StartsWith("[sys]"))
             {
                 yield return StartCoroutine(SystemLine(msg.Substring(5)));
@@ -189,11 +176,9 @@ public class ChatUIController : MonoBehaviour
             bool evidenceLine = msg.StartsWith("[ss]");
             if (evidenceLine) msg = msg.Substring(4);
 
-            // geen [ss]-tag? dan is de laatste zin van een bewijs-node de bewijszin
             if (!hasMarker && node.evidenceWorthy && i == messages.Length - 1)
                 evidenceLine = true;
 
-            // "Stranger is typing..." laten zien. Als zij bang is typt hij sneller
             typingIndicatorCover.SetActive(false);
             if (scared)
                 yield return new WaitForSeconds(Random.Range(0.4f, 0.8f));
@@ -203,7 +188,6 @@ public class ChatUIController : MonoBehaviour
 
             AppendToChatLog("Partner", msg);
 
-            // het enge moment: zijn webcam wordt rood, de muziek verandert, zij raakt in paniek
             if (msg.Contains("bunny plush"))
             {
                 if (partnerFeedImage != null && partnerRedTintSprite != null)
@@ -217,11 +201,9 @@ public class ChatUIController : MonoBehaviour
 
             yield return new WaitForSeconds(0.3f);
 
-            // enge zin: zijn beeld hapert even
             if (evidenceLine)
                 StartCoroutine(GlitchFeed());
 
-            // even pauzeren zodat zij een screenshot kan maken
             if (evidenceLine && evidenceCapture != null)
             {
                 evidenceCapture.OpenWindow(evidenceWindowSeconds);
@@ -233,7 +215,6 @@ public class ChatUIController : MonoBehaviour
         AfterNodeFinished(node);
     }
 
-    // systeemberichten (geen "Partner:" ervoor en geen typ-indicator)
     IEnumerator SystemLine(string text)
     {
         yield return new WaitForSeconds(1.5f);
@@ -244,20 +225,17 @@ public class ChatUIController : MonoBehaviour
 
         if (text.Contains("disconnected"))
         {
-            // zijn beeld wordt zwart... even opluchting
             feedBeforeDisconnect = partnerFeedImage.color;
             partnerFeedImage.color = Color.black;
             yield return new WaitForSeconds(2.5f);
         }
         else if (text.Contains("reconnected"))
         {
-            // ...en hij is terug
             partnerFeedImage.color = feedBeforeDisconnect;
             yield return StartCoroutine(GlitchFeed());
         }
     }
 
-    // zijn webcam flikkert een paar keer zwart
     IEnumerator GlitchFeed()
     {
         if (partnerFeedImage == null) yield break;
@@ -274,7 +252,7 @@ public class ChatUIController : MonoBehaviour
         partnerFeedImage.color = normal;
     }
 
-    // ======================== HAAR BERICHTEN ========================
+    // haar berichten
 
     IEnumerator PlayYouSingleLine(DialogueNode node)
     {
@@ -296,7 +274,6 @@ public class ChatUIController : MonoBehaviour
         AfterNodeFinished(node);
     }
 
-    // één zin van haar: de speler typt hem zelf, of hij typt zichzelf (als typeWithKeys uit staat)
     IEnumerator TypeHerLine(string target)
     {
         if (!typeWithKeys)
@@ -308,7 +285,6 @@ public class ChatUIController : MonoBehaviour
             yield break;
         }
 
-        // grijze hint tot de eerste toets
         inputDisplayText.text = "<color=#888888>type ur reply...</color>";
         StartWaiting();
 
@@ -321,13 +297,11 @@ public class ChatUIController : MonoBehaviour
 
         while (i < target.Length)
         {
-            // als zij bang is trilt de invoerbalk tijdens het typen
             if (scared && Time.time - lastKeyTime < 0.3f)
                 inputRect.anchoredPosition = inputStartPos + Random.insideUnitCircle * scaredShake;
             else
                 inputRect.anchoredPosition = inputStartPos;
 
-            // het typgeluid stopt als je even geen toets indrukt
             if (soundOn && Time.time - lastKeyTime > 0.3f)
             {
                 if (chatAudio != null) chatAudio.StopTyping();
@@ -344,12 +318,10 @@ public class ChatUIController : MonoBehaviour
                     soundOn = true;
                 }
 
-                // elke toets typt de volgende paar letters
                 for (int k = 0; k < lettersPerKey && i < target.Length; k++)
                 {
                     char ch = target[i];
 
-                    // soms raakt zij de toets ernaast, en verbetert het meteen
                     if (i > 0 && char.IsLetter(ch) && Random.value < CurrentTypoChance())
                     {
                         current.Append(RandomNearbyLetter(ch));
@@ -369,13 +341,11 @@ public class ChatUIController : MonoBehaviour
         if (soundOn && chatAudio != null) chatAudio.StopTyping();
         inputRect.anchoredPosition = inputStartPos;
 
-        // klaar met typen, Enter om te versturen
         inputDisplayText.text = current + "<color=#888888>   [enter]</color>";
         while (!Input.GetKeyDown(KeyCode.Return) && !Input.GetKeyDown(KeyCode.KeypadEnter))
             yield return null;
     }
 
-    // de oude manier: na één toets typt de zin zichzelf
     IEnumerator TypeWithTypos(string target)
     {
         inputDisplayText.text = "";
@@ -395,7 +365,7 @@ public class ChatUIController : MonoBehaviour
                 yield return new WaitForSeconds(Random.Range(0.08f, 0.15f));
 
                 yield return new WaitForSeconds(0.15f);
-                current.Length -= 1;    // backspace
+                current.Length -= 1;
                 inputDisplayText.text = current.ToString();
                 yield return new WaitForSeconds(0.1f);
             }
@@ -408,7 +378,6 @@ public class ChatUIController : MonoBehaviour
         if (chatAudio != null) chatAudio.StopTyping();
     }
 
-    // haar naam intypen (echt typen, met backspace en Enter)
     IEnumerator PlayTextInput(DialogueNode node)
     {
         string typed = "";
@@ -439,7 +408,6 @@ public class ChatUIController : MonoBehaviour
                 }
             }
 
-            // knipperende cursor
             string cursor = (Time.time % 1f < 0.5f) ? "_" : "";
             inputDisplayText.text = typed + cursor;
             yield return null;
@@ -455,13 +423,11 @@ public class ChatUIController : MonoBehaviour
         AfterNodeFinished(node);
     }
 
-    // meer typfouten als zij bang is
     float CurrentTypoChance()
     {
         return scared ? Mathf.Min(typoChance * scaredTypoMultiplier, 0.6f) : typoChance;
     }
 
-    // een toets op het toetsenbord (geen muisklik)
     bool KeyPressed()
     {
         return Input.anyKeyDown && !Input.GetMouseButtonDown(0) && !Input.GetMouseButtonDown(1) && !Input.GetMouseButtonDown(2);
@@ -477,7 +443,6 @@ public class ChatUIController : MonoBehaviour
         yield return new WaitUntil(() => !Input.anyKey);
     }
 
-    // een letter die op een QWERTY-toetsenbord naast de goede letter zit, zodat typfouten echt lijken
     char RandomNearbyLetter(char correctChar)
     {
         string[] rows = { "qwertyuiop", "asdfghjkl", "zxcvbnm" };
@@ -488,7 +453,6 @@ public class ChatUIController : MonoBehaviour
             int idx = rows[r].IndexOf(lower);
             if (idx < 0) continue;
 
-            // de buur links of rechts op dezelfde rij
             int offset = Random.value < 0.5f ? -1 : 1;
             int newIdx = idx + offset;
             if (newIdx < 0 || newIdx >= rows[r].Length) newIdx = idx - offset;
@@ -497,7 +461,7 @@ public class ChatUIController : MonoBehaviour
         return correctChar;
     }
 
-    // ======================== HEM NEGEREN ========================
+    // negeren
 
     void StartWaiting()
     {
@@ -512,11 +476,9 @@ public class ChatUIController : MonoBehaviour
 
     void Update()
     {
-        // elke toets of klik telt als "iets doen"
         if (KeyPressed() || Input.GetMouseButtonDown(0))
             idleSince = Time.time;
 
-        // te lang niks gedaan? dan stuurt hij een berichtje
         if (waitingForPlayer && !nudging && nudgesSent < ignoreLines.Length && Time.time - idleSince > ignoreDelay)
             StartCoroutine(SendNudge());
     }
@@ -528,7 +490,6 @@ public class ChatUIController : MonoBehaviour
         yield return new WaitForSeconds(1.2f);
         typingIndicatorCover.SetActive(true);
 
-        // alleen sturen als je nog steeds niks hebt gedaan
         if (waitingForPlayer)
         {
             AppendToChatLog("Partner", ignoreLines[nudgesSent]);
@@ -540,7 +501,7 @@ public class ChatUIController : MonoBehaviour
         nudging = false;
     }
 
-    // ======================== CHATLOG ========================
+    // chatlog
 
     public void AppendToChatLog(string speakerLabel, string line)
     {
@@ -548,7 +509,6 @@ public class ChatUIController : MonoBehaviour
         StartCoroutine(ScrollToBottomNextFrame());
     }
 
-    // naar beneden scrollen zodat het nieuwste bericht te zien is
     IEnumerator ScrollToBottomNextFrame()
     {
         yield return new WaitForEndOfFrame();
@@ -560,11 +520,10 @@ public class ChatUIController : MonoBehaviour
             chatScrollRect.verticalNormalizedPosition = 1f;
     }
 
-    // ======================== NA EEN NODE ========================
+    // na node
 
     void AfterNodeFinished(DialogueNode node)
     {
-        // staat de screenshotknop nog aan? dan eerst wachten
         if (node.evidenceWorthy && evidenceCapture != null && evidenceCapture.WindowOpen)
         {
             StartCoroutine(WaitForEvidenceThenContinue(node));
@@ -580,7 +539,6 @@ public class ChatUIController : MonoBehaviour
         ContinueAfterNode(node);
     }
 
-    // keuzes laten zien, door naar de volgende node, of het gesprek is klaar
     void ContinueAfterNode(DialogueNode node)
     {
         if (node.isChoiceNode)
@@ -591,7 +549,7 @@ public class ChatUIController : MonoBehaviour
             OnConversationEnded();
     }
 
-    // ======================== KEUZES ========================
+    // keuzes
 
     void ShowChoices(DialogueNode node)
     {
@@ -605,7 +563,6 @@ public class ChatUIController : MonoBehaviour
 
         if (choicePromptText != null) choicePromptText.SetActive(true);
 
-        // voor elke keuze een knop maken
         foreach (ChoiceOption choice in node.choices)
         {
             GameObject btnObj = Instantiate(choiceButtonPrefab, choiceButtonParent);
@@ -626,12 +583,10 @@ public class ChatUIController : MonoBehaviour
         {
             chatAudio.PlayClick();
 
-            // bij een einde de enge muziek laten wegvallen
             if (choice.isCloseChatChoice || choice.isContinueChoice || choice.isReportChoice)
                 chatAudio.StopEerie();
         }
 
-        // wat deze keuze onthoudt
         GameState.SetFlag(choice.setFlag);
         GameState.AddSuspicion(choice.suspicionChange);
         if (!string.IsNullOrEmpty(choice.storeKey))
@@ -641,7 +596,6 @@ public class ChatUIController : MonoBehaviour
         if (!choice.hideFromChatLog)
             AppendToChatLog("You", choice.choiceText);
 
-        // rapporteren: genoeg bewijs = banned, een beetje = niet genoeg, niks = stalker-einde
         if (choice.isReportChoice)
         {
             int proof = GameState.Evidence;
@@ -674,7 +628,6 @@ public class ChatUIController : MonoBehaviour
             return;
         }
 
-        // gewone keuze: door naar de volgende node
         if (choice.leadsTo != null)
             PlayNode(choice.leadsTo);
     }

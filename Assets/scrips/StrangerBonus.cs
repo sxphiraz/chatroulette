@@ -3,24 +3,21 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
-// BONUS: heb je alle eindes gevonden, dan kun je terug en praten met de vreemden die je hebt geskipt.
-// Elk gesprek is een rijtje DialogueNodes. De eerste node van elk gesprek zet de foto van die vreemde.
-// Je komt erachter dat hij met allemaal heeft gepraat, en samen rapporteren jullie hem.
 public class StrangerBonus : MonoBehaviour
 {
     [Header("Andere scripts")]
     public ChatUIController chat;
     public ChatAudio chatAudio;
-    public SkipHimEarly skipHimEarly;       // staat uit tijdens de bonus (geen Next-knop van het hoofdverhaal)
+    public SkipHimEarly skipHimEarly;
 
     [Header("Startscherm")]
     public GameObject startScreen;
-    public Button bonusButton;              // "talk to the strangers", alleen zichtbaar als alle eindes gevonden zijn
-    public GameObject normalStartButton;    // de "Start a chat"-knop, wordt vervangen door de bonusknop
+    public Button bonusButton;
+    public GameObject normalStartButton;
 
     [Header("Tijdens de bonus")]
-    public Button nextButton;               // naar de volgende vreemde
-    public DialogueNode[] conversations;    // de eerste node van elke vreemde, op volgorde
+    public Button nextButton;
+    public DialogueNode[] conversations;
 
     [Header("Het einde")]
     public GameObject endScreen;
@@ -29,12 +26,11 @@ public class StrangerBonus : MonoBehaviour
     public float typeSpeed = 0.06f;
     public string endingId = EndingTracker.BonusId;
 
-    int current = 0;        // bij welke vreemde we nu zijn
+    int current = 0;
     bool running = false;
 
     void Start()
     {
-        // de bonusknop alleen laten zien als alle eindes gevonden zijn
         bool unlocked = EndingTracker.FoundCount >= EndingTracker.Total;
         bonusButton.gameObject.SetActive(unlocked);
         if (normalStartButton != null) normalStartButton.SetActive(!unlocked);
@@ -59,9 +55,8 @@ public class StrangerBonus : MonoBehaviour
             chatAudio.StartAmbience();
         }
 
-        // dingen van het hoofdverhaal uitzetten die hier niet passen
         if (skipHimEarly != null) skipHimEarly.enabled = false;
-        chat.ignoreDelay = 99999f;      // de vreemden gaan niet zeuren als je niks doet
+        chat.ignoreDelay = 99999f;
 
         chat.OnConversationEnded += ConversationEnded;
         GameState.Reset();
@@ -69,7 +64,6 @@ public class StrangerBonus : MonoBehaviour
         StartCoroutine(Connect(current));
     }
 
-    // verbinden met de volgende vreemde
     IEnumerator Connect(int index)
     {
         chat.chatLogText.text = ">searching...";
@@ -81,17 +75,14 @@ public class StrangerBonus : MonoBehaviour
         chat.BeginDialogue(conversations[index]);
     }
 
-    // een gesprek is afgelopen
     void ConversationEnded()
     {
         if (current < conversations.Length - 1)
         {
-            // er zijn nog meer vreemden
             nextButton.gameObject.SetActive(true);
         }
         else
         {
-            // dat was de laatste
             StartCoroutine(Finish());
         }
     }
@@ -107,7 +98,6 @@ public class StrangerBonus : MonoBehaviour
     {
         yield return new WaitForSeconds(2.5f);
 
-        // zwart scherm, de laatste woorden typen zich
         endText.text = endWords;
         endText.maxVisibleCharacters = 0;
         endScreen.SetActive(true);
@@ -122,7 +112,6 @@ public class StrangerBonus : MonoBehaviour
             yield return new WaitForSeconds(newLine ? 0.7f : typeSpeed);
         }
 
-        // laat het eindes-vakje en "play again" zien
         EndingTracker.Record(endingId);
     }
 }

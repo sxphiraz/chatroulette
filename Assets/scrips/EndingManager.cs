@@ -1,9 +1,6 @@
 using System.Collections;
 using UnityEngine;
 
-// De twee oorspronkelijke eindes:
-// - "that was weird": je sluit de chat en ziet je bureaublad
-// - "knock knock": hij staat voor je deur (ademhaling, kloppen, sirenes, arrestatiebevel)
 public class EndingManager : MonoBehaviour
 {
     [Header("Einde: chat sluiten (bureaublad)")]
@@ -26,7 +23,7 @@ public class EndingManager : MonoBehaviour
     public float paperFadeDuration = 1.5f;
     public AudioSource paperRustleSource;
 
-    bool endingStarted = false;     // zodat een einde maar één keer kan starten
+    bool endingStarted = false;
 
     public void TriggerCloseChatEnding()
     {
@@ -47,19 +44,16 @@ public class EndingManager : MonoBehaviour
 
     IEnumerator StalkerSequence()
     {
-        // 1. de deur, en iemand ademt erachter
         doorEndingScreen.SetActive(true);
         breathingSource.Play();
         yield return new WaitForSeconds(breathingSource.clip.length);
 
-        // 2. kloppen... en nog een keer
         knockingSource1.Play();
         yield return new WaitForSeconds(knockingSource1.clip.length + 0.3f);
 
         knockingSource2.Play();
         yield return new WaitForSeconds(knockingSource2.clip.length + 0.5f);
 
-        // 3. langzaam naar zwart
         blackOverlay.SetActive(true);
 
         float t = 0f;
@@ -70,12 +64,10 @@ public class EndingManager : MonoBehaviour
             yield return null;
         }
 
-        // 4. sirenes
         sirenSource.Play();
         yield return new WaitForSeconds(sirenSource.clip.length);
         sirenSource.Stop();
 
-        // 5. het arrestatiebevel verschijnt
         arrestPaperCanvasGroup.alpha = 0f;
         arrestPaperScreen.SetActive(true);
 

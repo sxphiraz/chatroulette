@@ -3,8 +3,6 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
-// Maakt het bureaublad op de eindschermen speelbaar:
-// klik op Recycle Bin / My Computer / chrome.exe en er opent een venstertje waarin je haar bestanden bekijkt.
 public class DesktopExplorer : MonoBehaviour
 {
     [Header("Andere scripts")]
@@ -12,8 +10,8 @@ public class DesktopExplorer : MonoBehaviour
     public ChatAudio chatAudio;
 
     [Header("Wanneer is het bureaublad te zien")]
-    public GameObject[] desktopScreens;     // de eindschermen met het bureaublad als achtergrond
-    public GameObject icons;                // de klikbare icoontjes (alleen aan als er een bureaublad te zien is)
+    public GameObject[] desktopScreens;
+    public GameObject icons;
 
     [Header("Icoontjes")]
     public Button recycleBinIcon;
@@ -25,10 +23,10 @@ public class DesktopExplorer : MonoBehaviour
     public TMP_Text windowTitle;
     public Button closeButton;
     public Button backButton;
-    public RectTransform fileList;          // hier komen de bestanden in
+    public RectTransform fileList;
     public TMP_FontAsset font;
-    public TMP_Text textView;               // voor .txt-bestanden
-    public RawImage imageView;              // voor .png- en .jpg-bestanden
+    public TMP_Text textView;
+    public RawImage imageView;
     public TMP_Text imageCaption;
 
     [Header("Foto van haar kamer (voor IMG_2231.jpg)")]
@@ -41,9 +39,9 @@ public class DesktopExplorer : MonoBehaviour
     [TextArea(2, 6)] public string hiFile = "found ur computer too :)\n\nnice desktop btw";
     [TextArea(4, 10)] public string chromePage = "chatroulette.com\n\n>connected feel free to talk now\nPartner: hey {name}\nPartner: u left so fast\nPartner: i wasnt done talking";
 
-    System.Action backAction;               // wat de terugknop nu doet
+    System.Action backAction;
     List<GameObject> rows = new List<GameObject>();
-    Texture2D cropped;                      // haar kamer, uitgeknipt (wordt maar één keer gemaakt)
+    Texture2D cropped;
 
     void Awake()
     {
@@ -57,7 +55,6 @@ public class DesktopExplorer : MonoBehaviour
 
     void Update()
     {
-        // de icoontjes werken alleen als er een bureaublad-einde in beeld is
         bool desktopShowing = false;
         foreach (GameObject screen in desktopScreens)
             if (screen != null && screen.activeInHierarchy) desktopShowing = true;
@@ -69,7 +66,7 @@ public class DesktopExplorer : MonoBehaviour
         }
     }
 
-    // ---------- de mappen ----------
+    // mappen
 
     void OpenRecycleBin()
     {
@@ -77,7 +74,6 @@ public class DesktopExplorer : MonoBehaviour
         List<string> names = new List<string>();
         List<System.Action> actions = new List<System.Action>();
 
-        // de echte screenshots die zij dit potje heeft gemaakt
         for (int i = 0; i < GameState.Shots.Count; i++)
         {
             Texture2D shot = GameState.Shots[i];
@@ -130,9 +126,8 @@ public class DesktopExplorer : MonoBehaviour
         ShowText("chrome.exe", chromePage, null);
     }
 
-    // ---------- dingen laten zien in het venster ----------
+    // venster
 
-    // een lijst met klikbare bestanden
     void ShowList(string title, List<string> names, List<System.Action> actions, System.Action back)
     {
         OpenWindow(title, back);
@@ -168,7 +163,6 @@ public class DesktopExplorer : MonoBehaviour
         backAction = back;
         backButton.gameObject.SetActive(back != null);
 
-        // weghalen wat er hiervoor in stond
         fileList.gameObject.SetActive(false);
         textView.gameObject.SetActive(false);
         imageView.gameObject.SetActive(false);
@@ -182,7 +176,6 @@ public class DesktopExplorer : MonoBehaviour
         window.SetActive(false);
     }
 
-    // één klikbare regel in de bestandenlijst
     GameObject MakeRow(string label, int index)
     {
         GameObject row = new GameObject("row", typeof(RectTransform), typeof(Image), typeof(Button));
@@ -214,7 +207,6 @@ public class DesktopExplorer : MonoBehaviour
         return row;
     }
 
-    // haar webcam uit de achtergrondafbeelding knippen
     Texture2D YourRoom()
     {
         if (cropped != null) return cropped;
@@ -229,7 +221,6 @@ public class DesktopExplorer : MonoBehaviour
         return cropped;
     }
 
-    // alleen het einde van een lange tekst, zodat het in het venster past
     string LastLines(string text, int count)
     {
         string[] lines = text.Split('\n');

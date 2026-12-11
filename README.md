@@ -4,7 +4,11 @@ Een korte horrorgame in Unity. Je speelt een meisje dat 's avonds op Chatroulett
 
 Gemaakt voor het keuzedeel Basis programmeren van games Software Developer, leerjaar 2.
 
-## Starten
+## Downloaden
+
+[Chatroulette_Windows.zip](https://github.com/sxphiraz/chatroulette/raw/gh-pages/Chatroulette_Windows.zip) uitpakken en `Chatroulette.exe` openen.
+
+## Starten in Unity
 
 1. Open de map in Unity Hub met Unity **6000.6.0f1**.
 2. Open de scene `Assets/Scenes/SampleScene.unity`.

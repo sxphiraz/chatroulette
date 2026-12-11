@@ -23,8 +23,8 @@ Gemaakt voor het keuzedeel Basis programmeren van games Software Developer, leer
 
 ## Mappen
 
-- `Assets/scrips` alle scripts (uitleg staat in het Nederlands bovenaan elk script)
-- `Assets/DialogNods` alle stukjes van het gesprek, `bonus` voor de gesprekken met de vreemden
+- `Assets/scrips` alle scripts 
+- `Assets/DialogNods` alle stukjes van het gesprek
 - `Assets/sprites` afbeeldingen
 - `Assets/sound` geluiden
 - `Documentatie` GDD en testrapport
@@ -45,7 +45,7 @@ Gemaakt voor het keuzedeel Basis programmeren van games Software Developer, leer
 
 ## Testen
 
-Alle eindes wissen: rechtermuisknop op het component `EndingsFoundText` (onder StartScreen) en kies **Reset all endings**.
+Alle eindes wissen: rechtermuisknop op het component `EndingsFoundText` onder StartScreen en kies **Reset all endings**.
 
 Het testrapport staat in `Documentatie/Testrapport_Chatroulette.docx`.
 

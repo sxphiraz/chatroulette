@@ -16,8 +16,6 @@ public class SkipHimEarly : MonoBehaviour
     [Header("Webcambeelden")]
     public Image partnerFeed;
     public Sprite[] strangerSprites;
-    public Texture2D yourCamTexture;
-    public Rect yourCamRect = new Rect(35, 162, 465, 347);
 
     [Header("Teksten")]
     public string[] newStrangerLines = { "hiii", "asl?" };
@@ -101,8 +99,7 @@ public class SkipHimEarly : MonoBehaviour
             yield return new WaitForSeconds(0.06f);
         }
 
-        partnerFeed.color = Color.white;
-        partnerFeed.sprite = Sprite.Create(yourCamTexture, yourCamRect, new Vector2(0.5f, 0.5f));
+        partnerFeed.color = new Color(1f, 1f, 1f, 0f);
         yield return new WaitForSeconds(1.5f);
 
         foreach (string line in hisLines)
